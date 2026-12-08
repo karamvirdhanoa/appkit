@@ -24,7 +24,11 @@ from appkit.core.tokens import is_accent_token
 FILE_NAME = "app-identity.toml"
 # The folder that holds `appkit/`: this file is appkit/core/identity.py.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCHEMA_VERSIONS = frozenset({1})
+# The identity file version this kit reads. The release builder copies it into each
+# release's fingerprint, and the update script refuses a release whose number differs
+# from the app's file (BR6.2). Keep it on one line in this form.
+SCHEMA_VERSION = 1
+SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION})
 
 # Each text field's pattern (entities.md). `app_name` is checked by length instead.
 PATTERNS = {
