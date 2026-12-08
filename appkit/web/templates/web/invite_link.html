@@ -1,0 +1,17 @@
+{% extends "web/base.html" %}
+{# S3d (US1.1, BR2.5): the link, shown once. This reply is never stored by the browser #}
+{# (Cache-Control: no-store on every page) and has no outside links (NFR2.9). #}
+{% block title %}Invite link{% endblock %}
+{% block content %}
+<h1 class="email-text">Link for {{ invited_email }}</h1>
+<label for="invite-link-box">The link</label>
+<textarea id="invite-link-box" class="link-box" rows="3" readonly spellcheck="false" data-testid="invite-link-box">{{ link }}</textarea>
+<button type="button" class="main-button full-width copy-link-button" data-copy-link hidden data-testid="invite-link-copy-button">Copy link</button>
+<p id="invite-link-status" class="message-success" role="status" aria-live="polite" data-testid="invite-link-status"></p>
+<p data-testid="invite-link-note">Works once, for {{ hours }} hours. Send it to them yourself. It won't be shown again.</p>
+<p class="muted">Remember: also add this email in Cloudflare Access.</p>
+<a class="quiet-button tap-target" href="{% url 'invite' %}" data-testid="invite-link-done-link">Done</a>
+{% endblock %}
+{% block scripts %}
+<script src="{% url 'invite-link-script' %}"></script>
+{% endblock %}

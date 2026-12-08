@@ -1,0 +1,15 @@
+{# The shared menu (BR1.6): the app's items in order, then the kit's. Drawn by appkit_tags.app_menu. #}<details class="menu" data-testid="start-menu">
+    <summary class="menu-button" data-testid="start-menu-button">Menu</summary>
+    <div class="menu-list">
+{% for item in items %}      <a class="menu-link tap-target" href="{{ item.href }}" data-testid="{{ item.test_id }}">{{ item.label }}</a>
+{% endfor %}      {# Never silent when unprotected (FR1.3). #}
+      <a class="menu-link tap-target" href="{% url 'passcode-settings' %}" data-testid="start-passcode-link">{% if passcode_lock_on %}Passcode lock{% else %}Passcode lock: off{% endif %}</a>
+      {# Who this browser is signed in as, right above Sign out (S6, BR3.3): the account's own email. #}
+      <p class="menu-signed-in" data-testid="start-signed-in-as">Signed in as <span class="email-text">{{ signed_in_email }}</span></p>
+      {# data-sign-out-form: the phone script asks D4 first when a draft is kept. Without it, this is a plain form. #}
+      <form method="post" action="{% url 'sign-out' %}" data-sign-out-form data-testid="start-sign-out-form">
+        {% csrf_token %}
+        <button type="submit" class="quiet-button" data-testid="start-sign-out-button">Sign out</button>
+      </form>
+    </div>
+  </details>

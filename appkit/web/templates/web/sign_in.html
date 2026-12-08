@@ -1,0 +1,37 @@
+{% extends "web/base.html" %}
+{% load appkit_tags %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>{% page_heading %}</h1>
+{# Once, straight after a switch of person (S1b): a fixed sentence naming no one. #}
+{% if previous_person %}
+<p role="status" class="message-note" data-testid="sign-in-previous-person">The previous person on this browser was signed out.</p>
+{% endif %}
+{% if password_saved %}
+<p role="status" class="message-note" data-testid="sign-in-password-saved">Password saved. Sign in with it now.</p>
+{% endif %}
+{% if sign_in_locked %}
+<p role="alert" class="message-error" data-testid="sign-in-locked">Too many tries for this account. Wait a few minutes.</p>
+{% elif sign_in_failed %}
+<p role="alert" class="message-error" data-testid="sign-in-error">That password didn't match. Try again.</p>
+{% endif %}
+{# Who is signing in comes from Cloudflare's checked email only, never from a form (BR1.6). #}
+<p class="signing-in-as" data-testid="sign-in-email"><span class="muted">Signing in as</span><br><strong class="email-text">{{ checked_email }}</strong></p>
+<form method="post" action="{% url 'sign-in' %}" class="form" data-testid="sign-in-form">
+  {% csrf_token %}
+  <div class="field">
+    <label for="{{ form.password.id_for_label }}">Password</label>
+    {{ form.password }}
+  </div>
+  <button type="submit" class="main-button full-width" data-testid="sign-in-submit-button">Sign in</button>
+</form>
+{% if is_owner %}
+<p class="muted" data-testid="sign-in-forgot">Forgot it? Reset it with the password command on the laptop.</p>
+{% else %}
+<p class="muted" data-testid="sign-in-forgot">Forgot it? Ask the owner for a new link.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{# The app's signed-out scripts (APPKIT_SIGNED_OUT_SCRIPTS), such as a script that removes a tab's kept search (NFR3.10). #}
+{% signed_out_scripts %}
+{% endblock %}

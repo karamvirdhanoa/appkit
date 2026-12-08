@@ -1,0 +1,8 @@
+{# D4: signing out always wipes the draft, so it asks first when one exists. Fixed text only. #}
+<dialog class="dialog" aria-labelledby="sign-out-draft-question" data-testid="sign-out-draft-dialog">
+  <p id="sign-out-draft-question">You have an unsaved entry. Signing out wipes it from this phone.</p>
+  <div class="dialog-actions dialog-actions-pair">
+    <button type="button" class="main-button tap-target" autofocus data-testid="sign-out-draft-cancel-button">Cancel</button>
+    <button type="button" class="danger-button tap-target" data-testid="sign-out-draft-discard-button">Discard and sign out</button>
+  </div>
+</dialog>

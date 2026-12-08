@@ -1,0 +1,25 @@
+{% extends "web/base.html" %}
+{# Forgot it? The password, typed again by hand (FR2.6, FR3.3a). #}
+{% block title %}Check your password{% endblock %}
+{% block passcode_lock_attribute %}{% endblock %}
+{% block idle_cover %}{% endblock %}
+{% block header %}
+<header class="page-header">
+  <a class="back-link" href="{% url 'passcode' %}" data-testid="passcode-forgot-back-link">Passcode</a>
+  <h1>Check your password</h1>
+</header>
+{% endblock %}
+{% block content %}
+<p>Type your password by hand. Then you can use your passcode again, or set a new one.</p>
+{% if error %}
+<p role="alert" class="message-error" data-testid="recheck-error">{{ error }}</p>
+{% endif %}
+<form method="post" action="{% url 'passcode-forgot' %}" class="form" autocomplete="off" data-testid="recheck-form">
+  {% csrf_token %}
+  <div class="field">
+    <label for="{{ form.password.id_for_label }}">Password</label>
+    {{ form.password }}
+  </div>
+  <button type="submit" class="main-button" data-testid="recheck-submit-button">Check password</button>
+</form>
+{% endblock %}

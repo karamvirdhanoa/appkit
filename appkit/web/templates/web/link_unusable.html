@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}
+{# S5 (US2.2): one page for expired, used, replaced, unknown or another email's link. #}
+{# No form, no links, and nothing about who else was invited. #}
+{% block title %}Link can't be used{% endblock %}
+{% block content %}
+<h1>Link can't be used</h1>
+<p data-testid="link-unusable-message">This link can't be used. It may have expired or already been used.</p>
+<p>Ask the owner for a new one.</p>
+{% endblock %}

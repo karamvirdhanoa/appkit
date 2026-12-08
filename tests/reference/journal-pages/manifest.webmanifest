@@ -1,0 +1,1 @@
+{"name": "Journal", "short_name": "Journal", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#FBF6EE", "theme_color": "#FBF6EE", "icons": [{"src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml"}, {"src": "/assets/icon.png", "sizes": "180x180", "type": "image/png"}]}

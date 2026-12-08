@@ -1,0 +1,11 @@
+# A made-up identity for the kit's own test project (contract C1). Never an app's.
+schema_version = 1
+app_name = "Kit Test App"
+short_name = "kittest"
+accent_colour = "accent"
+icon_letter = "K"
+env_prefix = "KIT_"
+script_header = "X-Kit-Script"
+database_file = "kittest.sqlite3"
+log_prefix = "kittest"
+phone_key_prefix = "kittest"
