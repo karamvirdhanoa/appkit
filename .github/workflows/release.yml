@@ -1,0 +1,102 @@
+# The release check (cicd-pipeline section 3; W6 step 4; BR1.5 to BR1.7, NFR7.4,
+# NFR9.8). It runs only when the owner publishes a release. It builds the package and
+# the fingerprint from the release's tag (never from main), attaches both, appends
+# one checksum line to the end of the notes, then downloads the fingerprint again and
+# checks it against that line. It never replaces an attached file: a mistake is fixed
+# by a new release. It uses no secret other than the run's own short-lived token,
+# given to `gh` only as GH_TOKEN in the steps that need it.
+name: Release check
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Refuse a tag that isn't vMAJOR.MINOR.PATCH
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "The release's tag is not a version like v0.1.0, so nothing was attached."
+            exit 1
+          fi
+
+      # The tag's own commit, with the earlier tags, so the builder can tell whether
+      # this release adds migrations. The token is not kept in the checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.7"
+
+      - name: Refuse to run twice
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          names=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if grep -qxF "appkit-$TAG.fingerprint.json" <<< "$names"; then
+            echo "This release already has its fingerprint attached; nothing was changed."
+            exit 1
+          fi
+
+      # The builder refuses a link or anything outside appkit/, and a migration that
+      # differs from the released-migrations list (BR5.4).
+      - name: Build the package and the fingerprint from the tag
+        run: |
+          python appkit/tools/build_release.py "$TAG" --commit "refs/tags/$TAG" \
+            --out "$RUNNER_TEMP/release" --released tests/reference/released-migrations.json
+
+      # Both files or neither: if either upload fails, delete what this run uploaded.
+      - name: Attach both files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          uploaded=()
+          for name in "appkit-$TAG.tar.gz" "appkit-$TAG.fingerprint.json"; do
+            if gh release upload "$TAG" "$name" --repo "$GITHUB_REPOSITORY"; then
+              uploaded+=("$name")
+            else
+              for done_name in "${uploaded[@]}"; do
+                gh release delete-asset "$TAG" "$done_name" --repo "$GITHUB_REPOSITORY" --yes || true
+              done
+              gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes || true
+              echo "An upload failed, so this run's files were taken off again."
+              exit 1
+            fi
+          done
+
+      # Reads the notes as they are now and adds one line at the end; nothing already
+      # written is changed (BR1.7).
+      - name: Append the checksum line to the notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          checksum=$(sha256sum "$RUNNER_TEMP/release/appkit-$TAG.fingerprint.json" | cut -d' ' -f1)
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          printf '\n%s\n' "$(python appkit/tools/kitrelease.py notes-line "$checksum")" >> "$RUNNER_TEMP/notes.md"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Download the fingerprint again and check it against the notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "appkit-$TAG.fingerprint.json" --dir "$RUNNER_TEMP/recheck"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/notes-now.md"
+          python appkit/tools/kitrelease.py verify-notes "$RUNNER_TEMP/notes-now.md" \
+            "$RUNNER_TEMP/recheck/appkit-$TAG.fingerprint.json"

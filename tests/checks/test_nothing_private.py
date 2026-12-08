@@ -106,9 +106,14 @@ class KindTests(FindingTestCase):
             "d@made-up.test",
             "e@made-up.invalid",
             "12345+made-up@users.noreply.github.com",
+            "noreply@github.com",
         ]
         self.add("docs/made-up.md", "\n".join(allowed) + "\n")
         self.assertEqual(findings(self.root), [])
+
+    def test_only_githubs_merge_address_is_allowed_on_github_com(self):
+        # U3c: the history sweep allows GitHub's merge address, so this check does too.
+        self.assert_finds("docs/other.md", EMAIL_ADDRESS, "made-up.person" + "@github.com\n")
 
     def test_git_and_cache_folders_are_skipped(self):
         self.add(".git/config", f"email = {REAL_LOOKING}\n")

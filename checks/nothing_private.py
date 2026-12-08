@@ -9,7 +9,8 @@ It fails on any of these:
   `.csv`, and the export's lock file);
 - anything under a `private-inputs/`, `aidlc/` or `.claude/` folder;
 - an email address outside `example.com`, `example.org`, `example.net`, the `test`
-  and `invalid` names, and GitHub's no-reply addresses.
+  and `invalid` names, and GitHub's no-reply addresses (`...@users.noreply.github.com`,
+  and `noreply@github.com`, which GitHub commits merges with).
 
 It prints each finding as the file's path and the kind of finding, and never the
 matched text. A file found by its name is never opened, so a `.env` file is never
@@ -39,6 +40,8 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 ALLOWED_DOMAINS = ("example.com", "example.org", "example.net")
 ALLOWED_LAST_NAMES = ("test", "invalid")
 NO_REPLY_DOMAIN = "users.noreply.github.com"
+# The one address GitHub itself commits merges with; no person's address.
+GITHUB_MERGE_ADDRESS = "noreply@github.com"
 
 ENV_FILE = "a .env file"
 DATABASE_FILE = "a database file"
@@ -78,7 +81,15 @@ def has_private_email(path):
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError, OSError:
         return False
-    return any(not is_allowed_domain(match.group(1)) for match in EMAIL.finditer(text))
+    return text_has_private_email(text)
+
+
+def text_has_private_email(text):
+    """Whether the text holds an email address outside the allowed ones."""
+    return any(
+        match.group(0).lower() != GITHUB_MERGE_ADDRESS and not is_allowed_domain(match.group(1))
+        for match in EMAIL.finditer(text)
+    )
 
 
 def files_in(root):
