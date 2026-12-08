@@ -35,6 +35,7 @@ from appkit.core.identity import identity
 from appkit.testing.cloudflare import TOKEN_HEADER
 from appkit.web import middleware as web_middleware
 from tests.access.helpers import TokenClient
+from tests.health.helpers import ready_to_start
 
 KIT_ROOT = Path(__file__).resolve().parents[2]
 DEV_URLCONF = "tests.web.dev_urls"
@@ -206,7 +207,10 @@ class KitSettingsStartTests(StartUpRefusalTestCase):
             with self.subTest(mode=mode), override_settings(**values):
                 self.assertEqual(pages.check_page_names(), [])
                 self.assertEqual(page_check_errors(), [])
-                call_command("start_check")
+                # Since U3b the start check also refuses the test set-up itself
+                # (test switch, test helpers, test keys, no copy record).
+                with ready_to_start():
+                    call_command("start_check")
 
     def test_the_development_only_page_is_skipped_on_the_laptop_only(self):
         with override_settings(**LAPTOP):

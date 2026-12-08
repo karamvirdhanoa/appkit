@@ -4,6 +4,8 @@ folder; the repo's own file is never touched.
 
 Lifted from the journal's `tests/sp2_untangle_identity/test_start_check_identity.py`
 at `6ef01aa`, with import-only changes (the identity reader is `appkit.core.identity`).
+Changed in U3b (Step 10): each test runs on a clean made-up app (`ReadyToStartMixin`),
+since the start check now also refuses the kit's own test set-up.
 """
 
 import io
@@ -14,13 +16,15 @@ from django.core.management.base import CommandError
 from django.test import TestCase
 
 from tests.access.helpers import captured_log_lines
+from tests.health.helpers import ReadyToStartMixin
 from tests.helpers import LEAVE_OUT, IdentityFolder, identity_values
 
 ROOT_SETTING = "appkit.core.identity.REPO_ROOT"
 
 
-class StartCheckIdentityTests(TestCase):
+class StartCheckIdentityTests(ReadyToStartMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.folder = IdentityFolder()
         self.addCleanup(self.folder.cleanup)
 

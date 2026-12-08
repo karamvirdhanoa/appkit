@@ -124,3 +124,20 @@ class KeyFile:
 
     def _forget(self):
         self._modified, self._key_set = None, None
+
+
+# The field the test helpers add to every key file they write (contract C7). The real
+# key helper never writes it. It is spelled here as well as in appkit/testing/, because
+# the running app must never import the test helpers; a kit test keeps the two equal.
+TEST_MARK_FIELD = "made_up_for_tests"
+
+
+def carries_test_mark(path):
+    """Whether the key file at `path` is one the test helpers wrote (BR5.2, NFR1.13).
+    A file that is missing or can't be read as JSON carries no mark."""
+    try:
+        with open(path, encoding="utf-8") as key_file:
+            content = json.loads(key_file.read())
+    except OSError, UnicodeDecodeError, ValueError:
+        return False
+    return isinstance(content, dict) and TEST_MARK_FIELD in content
