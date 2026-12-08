@@ -107,7 +107,12 @@ class HeaderSweepTests(TestCase):
 class NoDirectNameTests(TestCase):
     def test_no_shared_module_or_template_names_a_home_page(self):
         named = []
+        # appkit/ops/ holds the laptop-side scripts (backup, restore), which never load
+        # Django or name a page; their "start" is `docker compose start` (U3b).
+        ops = KIT_ROOT / "appkit" / "ops"
         for path in sorted((KIT_ROOT / "appkit").rglob("*.py")):
+            if path.is_relative_to(ops):
+                continue
             if START_IN_PYTHON.search(path.read_text(encoding="utf-8")):
                 named.append(path.relative_to(KIT_ROOT).as_posix())
         for path in sorted((KIT_ROOT / "appkit").rglob("*.html")):

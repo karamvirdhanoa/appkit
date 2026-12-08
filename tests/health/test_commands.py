@@ -8,6 +8,11 @@ names the kit's newest `access` migration instead. The file's password-command c
 are lifted as `tests/access/test_set_password_command.py`. Its seed-command checks stay
 in the journal: the seed command fills in the journal's own made-up entries, and the
 kit has no seed command.
+
+Changed in U3b (Step 10): each test runs on a clean made-up app (`ready_to_start`),
+since the start check now refuses the kit's own test set-up, and the health command
+now prints a database-failure verdict followed by its four report lines, so only the
+verdict line is compared.
 """
 
 import io
@@ -20,11 +25,12 @@ from django.db.migrations.recorder import MigrationRecorder
 from django.test import TestCase
 
 from appkit.core.identity import logger_name
+from tests.health.helpers import ReadyToStartMixin
 
 HEALTH_LOGGER = logger_name("health")
 
 
-class HealthCommandTests(TestCase):
+class HealthCommandTests(ReadyToStartMixin, TestCase):
     def run_health(self):
         output = io.StringIO()
         try:
@@ -40,10 +46,12 @@ class HealthCommandTests(TestCase):
     def test_says_not_working_with_no_detail(self):
         failure = OperationalError("made-up detail that must stay hidden")
         with patch("appkit.health.services.connection.cursor", side_effect=failure):
-            self.assertEqual(self.run_health(), ("not working", 1))
+            output, code = self.run_health()
+        self.assertEqual((output.splitlines()[0], code), ("not working", 1))
+        self.assertNotIn("made-up detail", output)
 
 
-class StartCheckTests(TestCase):
+class StartCheckTests(ReadyToStartMixin, TestCase):
     def test_passes_and_logs_that_the_app_started(self):
         with self.assertLogs(HEALTH_LOGGER, "INFO") as logs:
             call_command("start_check")
