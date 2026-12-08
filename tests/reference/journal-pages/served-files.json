@@ -1,0 +1,17 @@
+{
+  "about": "The shared files exactly as the journal serves them at 6ef01aa (NFR4.18): each file's SHA-256 and size in bytes. Read from the journal's web/assets/ at 6ef01aa, which it serves unchanged. The home-screen manifest is kept in full beside this file. No personal data.",
+  "files": {
+    "app.css": {
+      "sha256": "94f741f4d31a5adf4e33417dbf99c19682bc916490f9e2306e21c15455a99b02",
+      "size": 22543
+    },
+    "phone-copy.js": {
+      "sha256": "9de4f9c6bd649c252c004dafaba567636770412a2159440a7b3724b793b6119a",
+      "size": 37050
+    },
+    "passcode-idle.js": {
+      "sha256": "9eaa8468f9ecdd782593260f778338d62c33a35baab124a950377dc152f9b6bc",
+      "size": 4074
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Packages the app runs on. Every version is pinned exactly.
+Django==5.2.18
+argon2-cffi==25.1.0
+gunicorn==26.2.0
+# Secure Access: checks Cloudflare's signed token, and limits password guessing.
+PyJWT==2.15.1
+cryptography==50.0.2
+django-axes==9.0.0
+
+# Pulled in by the packages above, pinned too.
+argon2-cffi-bindings==26.1.0
+asgiref==3.13.0
+cffi==2.1.1
+pycparser==3.12
+sqlparse==0.6.1
+tzdata==2026.6; sys_platform == "win32"

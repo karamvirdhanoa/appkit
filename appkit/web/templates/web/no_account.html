@@ -1,0 +1,14 @@
+{% extends "web/base.html" %}
+{% load appkit_tags %}
+{% block title %}No account yet{% endblock %}
+{% block content %}
+{# The kit's general page for a checked email with no account (contract C2). An app can #}
+{# name its own page instead with APPKIT_NO_ACCOUNT_TEMPLATE. No form, no menu, no link. #}
+<h1>No account yet</h1>
+<p data-testid="no-account-message">There's no account for <strong class="email-text">{{ checked_email }}</strong> in {% app_name %} yet.</p>
+<p>Ask the owner for an invite link.</p>
+{% endblock %}
+{% block scripts %}
+{# The app's signed-out scripts (APPKIT_SIGNED_OUT_SCRIPTS). #}
+{% signed_out_scripts %}
+{% endblock %}

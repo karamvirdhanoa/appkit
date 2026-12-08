@@ -1,0 +1,8 @@
+{
+  "about": "Every migration file a released kit has shipped, with its SHA-256. A released migration never changes (BR5.4). Access 0001 to 0003 are the journal's at 6ef01aa, byte for byte.",
+  "migrations": {
+    "access/0001_initial.py": "4f9f11ba87a7f0f7efe7859328d5883b0ed8723d066584848113e571a6b0ea33",
+    "access/0002_passcode_lock.py": "024859058cc7d5104a6fe4a496e7a0b6d095ba22903bda57c44dd79f6fca64ae",
+    "access/0003_people_and_invites.py": "96531af4eef79e9c0b6541024b7673cfe22f987d136a5de6637b1b1010bfaae6"
+  }
+}

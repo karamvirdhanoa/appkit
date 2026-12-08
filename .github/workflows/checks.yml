@@ -1,0 +1,88 @@
+# The kit's checks, on every pull request into main and on main itself
+# (cicd-pipeline section 2). Everything here uses made-up values: the tests make
+# their own throwaway secret, signing key and Cloudflare tokens, and no repository
+# secret is used. Only GitHub's own actions, each pinned to a full commit id.
+name: Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.7"
+
+      - name: Install the pinned tools
+        run: pip install -r requirements-dev.txt
+
+      - name: Format
+        run: ruff format --check .
+
+      - name: Lint
+        run: ruff check .
+
+      # Every test except the browser tests, which run in their own job and don't
+      # count toward the coverage floor. The test database is a file with a fixed
+      # name, so --noinput replaces one left by an interrupted run.
+      - name: Tests with coverage
+        run: coverage run manage.py test tests --settings=kitproject.test_settings --exclude-tag browser --noinput
+
+      - name: Coverage floor
+        run: coverage report --fail-under=80
+
+      # A model change without its migration file fails here, on its own line.
+      - name: No pending database changes
+        run: python manage.py makemigrations --check --dry-run --settings=kitproject.test_settings
+
+      - name: Nothing private in the tree
+        run: python checks/nothing_private.py .
+
+      # The test tools too, Playwright and what it brings included.
+      - name: Dependency check
+        run: |
+          pip-audit -r requirements.txt
+          pip-audit -r requirements-dev.txt
+
+  # The phone-layout test, in real Firefox and Chromium builds downloaded by the
+  # pinned Playwright.
+  browser-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.7"
+
+      - name: Install the pinned tools
+        run: pip install -r requirements-dev.txt
+
+      - name: Download the test browsers and the system libraries they need
+        run: python -m playwright install --with-deps firefox chromium
+
+      - name: Browser tests in Firefox
+        if: ${{ !cancelled() }}
+        env:
+          KIT_TEST_BROWSER: firefox
+        run: python manage.py test tests --settings=kitproject.test_settings --tag browser --noinput
+
+      - name: Browser tests in Chromium
+        if: ${{ !cancelled() }}
+        env:
+          KIT_TEST_BROWSER: chromium
+        run: python manage.py test tests --settings=kitproject.test_settings --tag browser --noinput

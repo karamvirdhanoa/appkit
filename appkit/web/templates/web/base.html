@@ -1,0 +1,30 @@
+{% load appkit_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FBF6EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F1B18" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-title" content="{% app_name %}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>{% block title %}{% app_name %}{% endblock %} - {% app_name %}</title>
+  <link rel="stylesheet" href="{% url 'app-css' %}">
+  <link rel="manifest" href="{% url 'manifest' %}" crossorigin="use-credentials">
+  <link rel="icon" href="{% url 'icon-svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% url 'icon-png' %}">
+</head>
+{# data-account tells the phone script which account is signed in, and nothing else about it. #}
+{# data-wipe-thought-record names an entry number only, after a Clear or an entry delete (BR19.18). #}
+{# data-passcode-lock turns on the idle cover (ADR-004); it says nothing about the passcode itself. #}
+<body data-account="{{ signed_in_account }}"{% if passcode_lock_on %}{% block passcode_lock_attribute %} data-passcode-lock="on"{% endblock %}{% endif %}{% if wipe_all %} data-wipe="all"{% endif %}{% if wipe_key %} data-wipe-key="{{ wipe_key }}"{% endif %}{% if flash.wipe_entry %} data-wipe-thought-record="{{ flash.wipe_entry }}"{% endif %}>
+  <a class="skip-link" href="#main" data-testid="page-skip-link">Skip to content</a>
+  {% block header %}{% endblock %}
+  <main id="main" tabindex="-1" data-testid="page-main">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{% url 'phone-copy-script' %}"></script>
+  {% if passcode_lock_on %}{% block idle_cover %}<script src="{% url 'passcode-idle-script' %}"></script>{% endblock %}{% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "web/base.html" %}
+{% load appkit_tags %}
+{# Passcode lock, from the menu (FR1.3, FR5). Says only whether a passcode is set. #}
+{% block title %}Passcode lock{% endblock %}
+{% block header %}
+<header class="page-header">
+  <a class="back-link" href="{% home_page_url %}" data-testid="passcode-settings-start-link">Start</a>
+  <h1>Passcode lock</h1>
+</header>
+{% endblock %}
+{% block content %}
+{% if flash %}
+<p class="message-success" role="status" data-testid="passcode-settings-flash">{{ flash }}</p>
+{% endif %}
+{% if has_passcode %}
+<p data-testid="passcode-settings-state">Passcode lock: on. The journal asks for your passcode after 2 minutes away.</p>
+<p><a class="main-button tap-target" href="{% url 'passcode-change' %}" data-testid="passcode-settings-change-link">Change passcode</a></p>
+<p><a class="quiet-button tap-target" href="{% url 'passcode-turn-off' %}" data-testid="passcode-settings-turn-off-link">Turn off passcode</a></p>
+{% else %}
+<p data-testid="passcode-settings-state">Passcode lock: off. Anyone holding your unlocked phone can open the journal.</p>
+<p><a class="main-button tap-target" href="{% url 'passcode-set' %}" data-testid="passcode-settings-set-link">Set a passcode</a></p>
+{% endif %}
+{% endblock %}

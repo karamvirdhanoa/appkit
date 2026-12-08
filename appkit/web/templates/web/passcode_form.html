@@ -1,0 +1,47 @@
+{% extends "web/base.html" %}
+{# Set, change or turn off the passcode, or set a new one after the password re-check (FR1.1, FR5). #}
+{% block title %}{% if screen == "set" %}Set a passcode{% elif screen == "change" %}Change passcode{% elif screen == "turn-off" %}Turn off passcode{% else %}New passcode{% endif %}{% endblock %}
+{% block passcode_lock_attribute %}{% if screen != "new" %} data-passcode-lock="on"{% endif %}{% endblock %}
+{% block idle_cover %}{% if screen != "new" %}<script src="{% url 'passcode-idle-script' %}"></script>{% endif %}{% endblock %}
+{% block header %}
+<header class="page-header">
+  {% if screen == "new" %}
+  <a class="back-link" href="{% url 'passcode' %}" data-testid="passcode-form-back-link">Passcode</a>
+  {% else %}
+  <a class="back-link" href="{% url 'passcode-settings' %}" data-testid="passcode-form-back-link">Passcode lock</a>
+  {% endif %}
+  <h1>{% if screen == "set" %}Set a passcode{% elif screen == "change" %}Change passcode{% elif screen == "turn-off" %}Turn off passcode{% else %}New passcode{% endif %}</h1>
+</header>
+{% endblock %}
+{% block content %}
+{% if screen == "set" %}
+<p>Choose 6 digits. You'll enter them when you come back to the journal after 2 minutes away.</p>
+{% elif screen == "new" %}
+<p>Your password is checked. Choose a new 6-digit passcode, or <a href="{% url 'passcode' %}" data-testid="passcode-new-use-old-link">use your passcode</a>.</p>
+{% elif screen == "turn-off" %}
+<p>Without a passcode, anyone holding your unlocked phone can open the journal.</p>
+{% endif %}
+{% if locked_out %}
+<p role="alert" class="message-error" data-testid="passcode-form-locked-out">Passcode locked. Sign in with your password to try again.</p>
+<p><a class="main-button tap-target" href="{% url 'passcode-forgot' %}" data-testid="passcode-form-sign-in-link">Sign in with your password</a></p>
+{% else %}
+{% if error %}
+<p role="alert" class="message-error" data-testid="passcode-form-error">{{ error }}{% if guesses_left %} {{ guesses_left }} guess{{ guesses_left|pluralize:"es" }} left.{% endif %}</p>
+{% endif %}
+<form method="post" class="form passcode-form" data-testid="passcode-form-{{ screen }}">
+  {% csrf_token %}
+  {% for field in form %}
+  <div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  </div>
+  {% endfor %}
+  {% if screen == "turn-off" %}
+  <button type="submit" class="danger-button" data-testid="passcode-form-submit-button">Turn off passcode</button>
+  {% else %}
+  <button type="submit" class="main-button" data-testid="passcode-form-submit-button">Save passcode</button>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if not locked_out %}<script src="{% url 'passcode-eye-script' %}"></script>{% endif %}{% endblock %}

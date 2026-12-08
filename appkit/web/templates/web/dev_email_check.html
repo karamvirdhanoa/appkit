@@ -1,0 +1,14 @@
+{% extends "web/base.html" %}
+{# Development mode only (FR9.5): whether Cloudflare's note carried an email. #}
+{# It never shows the email and signs nobody in. #}
+{% block title %}Email check{% endblock %}
+{% block content %}
+<h1>Email check</h1>
+{% if email_found %}
+<p class="message-success" data-testid="dev-email-check-result">Email found</p>
+<p>Cloudflare's note carries your email, so the rest can be built.</p>
+{% else %}
+<p role="alert" class="message-error" data-testid="dev-email-check-result">No email found</p>
+<p>Stop here: building pauses until this is sorted out. The app never falls back to a typed email.</p>
+{% endif %}
+{% endblock %}

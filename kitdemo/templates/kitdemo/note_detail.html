@@ -1,0 +1,30 @@
+{% extends "web/base.html" %}
+{% load appkit_tags %}
+{# One note and its tags, found by its number and its owner together (BR7.1). #}
+{% block title %}Note{% endblock %}
+{% block header %}
+<header class="page-header">
+  <a class="back-link" href="{% home_page_url %}" data-testid="note-back-link">My notes</a>
+  <h1>Note</h1>
+</header>
+{% endblock %}
+{% block content %}
+<p class="entry-text" data-testid="note-text">{{ note.text }}</p>
+<h2>Tags</h2>
+{% if tags %}
+<ul class="moods-list" data-testid="tag-list">
+  {% for tag in tags %}<li data-testid="tag">{{ tag.label }}</li>{% endfor %}
+</ul>
+{% else %}
+<p class="muted" data-testid="tag-list-empty">No tags yet.</p>
+{% endif %}
+<form method="post" action="{% url 'note-detail' note.pk %}" class="form" data-testid="tag-form">
+  {% csrf_token %}
+  <div class="field">
+    <label for="{{ form.label.id_for_label }}">Tag</label>
+    {{ form.label }}
+    {% include "web/field_errors.html" with errors=form.label.errors %}
+  </div>
+  <button type="submit" class="main-button full-width" data-testid="tag-save-button">Add tag</button>
+</form>
+{% endblock %}

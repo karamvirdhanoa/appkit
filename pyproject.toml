@@ -1,0 +1,23 @@
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["aidlc", ".claude", "private-inputs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use made-up passwords and plain asserts, and quote the Compose files' text.
+"tests/**" = ["S105", "S106", "S101", "S108"]
+# The shared test helpers lint as the tests do; they never ship in the image.
+"appkit/testing/**" = ["S105", "S106", "S101", "S108"]
+# Django generates these files.
+"**/migrations/*" = ["I001"]
+
+[tool.coverage.run]
+# Everything the kit ships is measured, the test helpers included (BR3.1, NFR3.3).
+source = ["appkit"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

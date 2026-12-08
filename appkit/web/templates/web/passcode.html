@@ -1,0 +1,29 @@
+{% extends "web/base.html" %}
+{% load appkit_tags %}
+{# The passcode screen (FR2). No journal text is ever on it, and no draft shows here (FR2.9). #}
+{% block title %}Passcode{% endblock %}
+{% block passcode_lock_attribute %}{% endblock %}
+{% block idle_cover %}{% endblock %}
+{% block content %}
+<h1>{% page_heading %}</h1>
+{% if locked_out %}
+<p role="alert" class="message-error" data-testid="passcode-locked-out">Passcode locked. Sign in with your password to try again.</p>
+<p><a class="main-button tap-target" href="{% url 'passcode-forgot' %}" data-testid="passcode-locked-out-sign-in-link">Sign in with your password</a></p>
+{% else %}
+{% if error %}
+<p role="alert" class="message-error" data-testid="passcode-error">{{ error }}{% if guesses_left %} {{ guesses_left }} guess{{ guesses_left|pluralize:"es" }} left.{% endif %}</p>
+{% endif %}
+<form method="post" action="{% url 'passcode' %}" class="form passcode-form" data-testid="passcode-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label for="{{ form.passcode.id_for_label }}">Enter your passcode</label>
+    {{ form.passcode }}
+    <p class="muted" id="passcode-hint">6 digits</p>
+  </div>
+  <button type="submit" class="main-button" data-testid="passcode-submit-button">Unlock</button>
+</form>
+<p><a class="tap-target forgot-link" href="{% url 'passcode-forgot' %}" data-testid="passcode-forgot-link">Forgot it? Sign in with your password</a></p>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if not locked_out %}<script src="{% url 'passcode-eye-script' %}"></script>{% endif %}{% endblock %}

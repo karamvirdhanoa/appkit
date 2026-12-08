@@ -1,0 +1,352 @@
+/* The shared look (design-system-mapping.md): warm sand, sage accent (changed from terracotta, 2026-11-13),
+   light and dark following the device. Works from 320 pixels wide. */
+:root {
+  --bg: #FBF6EE; --surface: #FFFDF9; --text: #2E2A26; --text-muted: #6B5F55;
+  --accent: #4F6B45; --on-accent: #FFFFFF; --accent-soft: #DDE7D5; --border: #8A7A6B;
+  --divider: #E6DACB; --error: #A3262A; --success: #3F6B3A;
+  /* Calm paper refresh: soft cards and a serif built into every phone (no downloads, NFR3). */
+  --shadow: 0 1px 2px rgba(46, 42, 38, .05), 0 6px 20px rgba(46, 42, 38, .05);
+  --backdrop: rgba(46, 42, 38, .5);
+  --on-accent-tint: rgba(255, 255, 255, .18);
+  --shadow-accent: 0 8px 24px rgba(79, 107, 69, .25);
+  --heading-font: ui-serif, Georgia, "Times New Roman", serif;
+  /* Steps for spacing, text sizes and corner roundness (docs/design-system.md). */
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.5rem; --space-6: 2rem;
+  --text-xs: .8125rem; --text-sm: .9375rem; --text-base: 1.0625rem; --text-md: 1.125rem;
+  --text-lg: 1.25rem; --text-xl: 1.5rem; --text-title: 1.875rem;
+  --radius-xs: 8px; --radius-input: 10px; --radius-md: 12px; --radius-button: 14px;
+  --radius-card: 16px; --radius-big: 20px; --radius-pill: 999px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1F1B18; --surface: #2A2521; --text: #F2EAE0; --text-muted: #BFB2A3;
+    --accent: #9DBB8E; --on-accent: #1F1B18; --accent-soft: #2F3A2A; --border: #8C7F73;
+    --divider: #3A332D; --error: #F08A8A; --success: #8FC28A;
+    --shadow: none; --shadow-accent: none; --backdrop: rgba(0, 0, 0, .65);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: var(--text-base)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main, .page-header { max-width: 40rem; margin: 0 auto; padding: 0 var(--space-4); }
+main { padding-bottom: 3rem; }
+h1 {
+  font-family: var(--heading-font); font-size: var(--text-title); font-weight: 500;
+  line-height: 1.2; letter-spacing: -.01em; margin: var(--space-4) 0;
+}
+h2 { font-size: var(--text-lg); font-weight: 600; margin: var(--space-5) 0 var(--space-2); }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus {
+  left: 1rem; top: 1rem; background: var(--surface); padding: var(--space-2);
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+.page-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-top: var(--space-2); }
+.page-header h1 { flex: 1 1 100%; margin: var(--space-1) 0 var(--space-2); }
+/* Start has no back link: its title and Menu share one row. */
+.page-header:has(.menu) h1 { flex: 1 1 auto; }
+.back-link { gap: var(--space-1); font-weight: 500; text-decoration: none; }
+.back-link::before { content: "\2039"; font-size: var(--text-xl); line-height: 1; margin-top: -.125rem; }
+.back-link, .header-action, .menu-button, .tap-target, .main-button, .quiet-button,
+.danger-button, .big-button, .entry-row { min-height: 44px; min-width: 44px; }
+.back-link, .header-action { display: inline-flex; align-items: center; }
+.header-action { margin-left: auto; }
+.muted, .status-line { color: var(--text-muted); font-size: var(--text-sm); }
+.field { margin: 0 0 var(--space-4); }
+/* Stays in the layout when empty, so screen readers announce it when it fills. */
+.char-hint { margin: var(--space-1) 0 0; min-height: 0; }
+label, legend { display: block; font-weight: 600; margin-bottom: var(--space-1); }
+legend { padding: 0; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+input:not([type="range"]), textarea {
+  width: 100%; min-height: 44px; padding: var(--space-2) var(--space-3); font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-input);
+}
+input[type="search"] { border-radius: var(--radius-pill); padding-inline: var(--space-4); }
+/* "When": the phone's own picker opens a calendar; this only dresses the box. */
+input[type="datetime-local"], input[type="date"] { cursor: pointer; }
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .8; }
+fieldset { border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0; }
+.small-heading { font-size: var(--text-base); }
+.mood-buttons { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mood-button {
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+}
+.mood-button .tick { display: none; color: var(--accent); font-weight: 700; }
+.mood-button[aria-pressed="true"] { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+.mood-button[aria-pressed="true"] .tick { display: inline; }
+.more-moods { margin: var(--space-4) 0; }
+.more-moods summary { display: inline-flex; align-items: center; cursor: pointer; margin-bottom: var(--space-2); }
+.chosen-moods { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.chosen-mood {
+  padding: .875rem var(--space-4) var(--space-1); background: var(--surface);
+  border: 1px solid var(--divider); border-radius: var(--radius-card);
+}
+.chosen-mood-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+.chosen-mood-heading output {
+  min-width: 3.25rem; padding: .125rem .625rem; border-radius: var(--radius-pill); text-align: center;
+  background: var(--accent-soft); color: var(--text); font-weight: 600;
+  font-size: var(--text-sm); font-variant-numeric: tabular-nums;
+}
+.chosen-mood-heading label { margin: 0; }
+.rating-slider { width: 100%; accent-color: var(--accent); }
+.chosen-mood-actions { display: flex; justify-content: space-between; gap: var(--space-2); }
+.main-button, .danger-button, .big-button {
+  display: inline-flex; align-items: center; justify-content: center; padding: var(--space-2) 1.25rem;
+  font: inherit; font-weight: 600; text-decoration: none; border-radius: var(--radius-button); border: 2px solid var(--accent);
+  background: var(--accent); color: var(--on-accent); cursor: pointer;
+}
+.main-button { box-shadow: var(--shadow-accent); }
+.main-button:disabled { opacity: .7; cursor: wait; }
+.danger-button { background: var(--surface); color: var(--error); border-color: var(--error); }
+.quiet-button, .examine-button, .menu-button {
+  padding: var(--space-2); font: inherit; color: var(--text-muted); background: none; border: 0;
+  text-decoration: underline; cursor: pointer;
+}
+.examine-button { color: var(--accent); text-decoration: none; }
+.examine-button[aria-pressed="true"] { font-weight: 600; }
+.save-bar .main-button { width: 100%; min-height: 52px; margin-top: var(--space-2); font-size: var(--text-md); }.message-error, .field-error, .error-summary { color: var(--error); }
+.message-success { color: var(--success); font-weight: 600; }
+.field-errors { list-style: none; padding: 0; margin: var(--space-1) 0; }
+.error-summary { border: 2px solid var(--error); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); margin: var(--space-4) 0; background: var(--surface); }
+.error-summary a { color: var(--error); }
+.dialog {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius-md); max-width: min(30rem, calc(100vw - 2rem));
+}
+.dialog::backdrop { background: var(--backdrop); }
+.dialog-actions { display: flex; flex-direction: column; gap: var(--space-2); }
+/* Drafts (frontend-components.md): D2 and D4 keep their two buttons side by side
+   down to 320 pixels; D3 stacks its three, full width, on narrow screens. */
+.dialog .main-button, .dialog .danger-button { padding: var(--space-2) var(--space-3); }
+.dialog-actions-pair { flex-direction: row; }
+.dialog-actions-pair > button { flex: 1 1 0; }
+.dialog-actions-stack > button { width: 100%; }
+.draft-card {
+  margin: var(--space-4) 0; padding: var(--space-4); background: var(--surface);
+  border: 1px solid var(--divider); border-radius: var(--radius-card); box-shadow: var(--shadow);
+}
+.draft-card h2 { margin: 0 0 var(--space-1); font-size: var(--text-base); }
+.draft-card h2::before {
+  content: ""; display: inline-block; width: .625rem; height: .625rem; margin-right: var(--space-2);
+  border-radius: 50%; background: var(--accent); vertical-align: .0625rem;
+}
+.draft-card p { margin: 0 0 var(--space-3); color: var(--text-muted); font-size: var(--text-sm); }
+.draft-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.draft-card-actions .main-button { flex: 1 1 auto; box-shadow: none; }
+.start-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-5); }
+/* Start's two big buttons: an icon tile, a title and a quiet line under it. */
+.big-button {
+  min-height: 4rem; padding: 1.25rem; gap: var(--space-4); justify-content: flex-start; text-align: left;
+  font-size: var(--text-lg); border-radius: var(--radius-big); box-shadow: var(--shadow-accent);
+}
+.big-button-secondary {
+  background: var(--surface); color: var(--text); border: 1px solid var(--divider); box-shadow: var(--shadow);
+}
+.big-button-icon {
+  flex: 0 0 auto; width: 52px; height: 52px; border-radius: var(--radius-card);
+  display: flex; align-items: center; justify-content: center; background: var(--on-accent-tint);
+}
+.big-button-secondary .big-button-icon { background: var(--accent-soft); color: var(--accent); }
+.big-button-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.big-button-hint { font-size: var(--text-sm); font-weight: 400; opacity: .9; }
+.big-button-secondary .big-button-hint { color: var(--text-muted); opacity: 1; }
+.menu { margin-left: auto; position: relative; }
+.menu > .menu-button {
+  display: inline-flex; align-items: center; padding: var(--space-2) var(--space-4); color: var(--text);
+  text-decoration: none; border: 1px solid var(--divider); border-radius: var(--radius-md); background: var(--surface);
+  list-style: none;
+}
+.menu > .menu-button::-webkit-details-marker { display: none; }
+/* The Start menu: a panel as wide as the screen allows (at most 18rem), so no row wraps. */
+.menu-list {
+  position: absolute; right: 0; z-index: 1; width: min(18rem, calc(100vw - 2rem)); margin-top: var(--space-1);
+  overflow: hidden; background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius-md); box-shadow: var(--shadow);
+}
+.entry-list { list-style: none; padding: 0; }
+.entry-row {
+  display: flex; flex-direction: column; gap: .125rem; padding: .875rem var(--space-4); text-decoration: none; color: var(--text);
+  background: var(--surface); border: 1px solid var(--divider); border-radius: var(--radius-card);
+}
+.entry-list, .entries-list { display: flex; flex-direction: column; gap: .625rem; }
+.entry-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry-where { color: var(--text-muted); }
+.danger-zone { margin-top: var(--space-6); }
+/* Read out by screen readers, not shown: "(my own)" on your moods in the picker. */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.menu-link {
+  display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4);
+  color: var(--text); text-decoration: none; border-bottom: 1px solid var(--divider);
+}
+.menu-link::after { content: "\203A"; color: var(--text-muted); font-size: var(--text-xl); line-height: 1; }
+.menu-list form { margin: 0; }
+.menu-list .quiet-button {
+  display: flex; align-items: center; width: 100%; padding: var(--space-3) var(--space-4);
+  color: var(--text); text-align: left; text-decoration: none;
+}
+.chosen-mood-note { margin: 0; }
+/* My moods (S8): one column inside main's 40rem (about 640 pixels), from 320 pixels. */
+.moods-status { min-height: 0; margin: var(--space-2) 0; color: var(--success); font-weight: 600; }
+.moods-status:focus { outline: none; }
+.moods-status:focus-visible { outline: 3px solid var(--accent); }
+.moods-status .inline-form { display: inline; }
+.moods-add { margin: var(--space-4) 0; }
+.moods-list { list-style: none; padding: 0; margin: 0; }
+.moods-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) 0; border-bottom: 1px solid var(--divider);
+}
+.moods-name { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.moods-actions { display: flex; align-items: center; gap: var(--space-2); }
+.moods-row .mood-name-form { flex: 1 1 100%; }
+.moods-hidden { margin: var(--space-5) 0 var(--space-4); }
+.moods-hidden summary { display: inline-flex; align-items: center; cursor: pointer; }
+.inline-form { margin: 0; }
+.mood-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.mood-form-actions .quiet-button { display: inline-flex; align-items: center; }
+/* My entries (S6): one column, centred, from 320 to 1023 pixels; from 1024 pixels,
+   once the page script shows the right-hand pane, the list on the left at about
+   40% and the chosen entry on the right (BR18.15, NFR7.4). Row text that doesn't
+   fit is cut with "..." (BR18.2); nothing else is cut off. */
+.entries-search-row { display: flex; gap: var(--space-2); align-items: stretch; }
+.entries-search-row input { flex: 1 1 auto; min-width: 0; }
+.entries-search-row .main-button { flex: 0 0 auto; box-shadow: none; }
+.entries-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.entries-tools .quiet-button { display: inline-flex; align-items: center; }
+.entries-filters { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); align-items: flex-end; margin-bottom: var(--space-2); }
+.entries-filters .field { flex: 1 1 9rem; min-width: 0; }
+.entries-filters .main-button { margin-bottom: var(--space-4); }
+.entries-status p { margin: var(--space-2) 0; }
+.entries-next-step, .entries-query-form { margin: var(--space-2) 0 var(--space-4); }
+.entries-row { min-width: 0; }
+.entries-row .entry-row { min-width: 0; }
+.entry-row-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-row[aria-current="true"] { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+.entry-row-line:first-child { font-weight: 600; }
+.row-open { font-weight: 600; color: var(--accent); }
+.entries-loading { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-4) 0; }
+.placeholder-row { display: block; height: 3.5rem; border-radius: var(--radius-xs); background: var(--divider); }
+.entries-more-failed { margin: var(--space-4) 0; }
+.entry-pane { min-width: 0; }
+.entry-pane h2:focus { outline: none; }
+.entry-pane h2:focus-visible { outline: 3px solid var(--accent); }
+.entry-pane-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-5); }
+@media (min-width: 1024px) {
+  .entries-wide main, .entries-wide .page-header { max-width: 72rem; }
+  .entries-wide .entries-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-6); align-items: start; }
+  .entries-wide .entry-pane {
+    position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto;
+    padding: 0 var(--space-4) var(--space-4); border-left: 1px solid var(--divider);
+  }
+}
+@media (max-width: 1023.98px) {
+  /* The pane is never shown in one column; choosing a row opens the entry's own screen. */
+  .entry-pane { display: none !important; }
+}
+@media (min-width: 30rem) {
+  .dialog-actions { flex-direction: row; }
+  .dialog-actions-stack > button { width: auto; flex: 1 1 auto; }
+}
+/* The Thought Record (S5): one column from 320 pixels, and on a computer the same
+   centred column as every form, about 640 pixels at most (main's 40rem). */
+.tr-entry-line { font-weight: 600; margin: var(--space-2) 0 0; overflow-wrap: anywhere; }
+.tr-progress { display: flex; align-items: center; gap: var(--space-3); }
+.tr-progress p { margin: var(--space-2) 0; white-space: nowrap; }
+.tr-progress-bar {
+  flex: 1 1 auto; min-width: 0; height: 8px; border: 0; border-radius: var(--radius-pill);
+  background: var(--divider); appearance: none; -webkit-appearance: none; overflow: hidden;
+}
+.tr-progress-bar::-webkit-progress-bar { background: var(--divider); border-radius: var(--radius-pill); }
+.tr-progress-bar::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); }
+.tr-progress-bar::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
+.tr-from-entry {
+  margin: var(--space-4) 0; padding: var(--space-1) var(--space-4) var(--space-2); background: var(--accent-soft); border-radius: var(--radius-card);
+}
+.tr-from-entry .small-heading { margin: var(--space-3) 0 .125rem; font-size: var(--text-sm); }
+.tr-section {
+  margin-bottom: .625rem; background: var(--surface); border: 1px solid var(--divider); border-radius: var(--radius-card);
+}
+.tr-section:focus-within { border-color: var(--accent); box-shadow: var(--shadow); }
+.tr-section-heading { margin: 0; font-size: var(--text-base); }
+.tr-section-button {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-1) var(--space-4);
+  width: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); font: inherit; font-weight: 600; text-align: left;
+  color: var(--text); background: none; border: 0; border-radius: var(--radius-card); cursor: pointer;
+}
+.tr-section-button::before { content: "\25B8"; margin-right: var(--space-1); color: var(--accent); }
+.tr-section-button[aria-expanded="true"]::before { content: "\25BE"; }
+.tr-section-title { flex: 1 1 auto; }
+.tr-done { font-weight: 400; color: var(--text-muted); font-size: var(--text-sm); }
+.tr-done[data-done="1"] { color: var(--success); font-weight: 600; }
+.tr-done[data-done="1"]::before { content: "\2713  "; }
+.tr-panel { padding: 0 var(--space-4) var(--space-4); }
+.tr-panel textarea, .entry-text, .tr-compare { overflow-wrap: anywhere; }
+.tr-reminder { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3); background: var(--accent-soft); border-radius: var(--radius-xs); }
+.tr-reminder p { margin: var(--space-1) 0; }
+.tr-compare { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-xs); }
+.tr-compare-label { font-weight: 600; margin: var(--space-2) 0 0; }
+.tr-compare-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.check-label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 400; }
+.check-label input, .field-check input { width: auto; min-height: 0; }
+.field-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+/* The label fills the 44-pixel row, so tapping its text ticks the box. */
+.field-check label { display: flex; align-items: center; flex: 1 1 auto; min-height: 44px; margin: 0; font-weight: 400; }
+.entry-thought-record { margin-top: var(--space-5); }
+/* Export (S7): one column from 320 pixels, and on a computer the same centred
+   column as every form, about 640 pixels at most (main's 40rem). */
+.export-fieldset { margin-bottom: 1.25rem; }
+.export-narrowing { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-left: 1.75rem; }
+.export-narrowing .field { flex: 1 1 9rem; min-width: 0; }
+.export-narrowing .field-check { flex-basis: 100%; }
+.export-status { margin: var(--space-4) 0; }
+.export-status p { margin: var(--space-1) 0; overflow-wrap: anywhere; }
+.export-count { font-weight: 600; }
+.export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.export-download { flex: 1 1 auto; }
+.export-download:disabled { opacity: .55; cursor: not-allowed; }
+.export-download[aria-busy="true"] { cursor: wait; }
+.export-reminder { margin: var(--space-5) 0 0; padding: var(--space-2) var(--space-3); background: var(--accent-soft); border-radius: var(--radius-xs); }
+
+/* Passcode lock: six dots on one line at 320px, big enough to read and tap (NFR6). */
+.passcode-input { max-width: 14rem; font-size: var(--text-xl); letter-spacing: .5em; text-align: center; }
+.passcode-wrap { display: flex; align-items: center; gap: var(--space-2); }
+.passcode-wrap .passcode-input { flex: 1 1 auto; min-width: 0; }
+.passcode-eye[hidden] { display: none; }
+.passcode-eye {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0; background: none; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: var(--radius-xs); cursor: pointer;
+}
+.passcode-form .main-button, .passcode-form .danger-button { width: 100%; max-width: 14rem; }
+.forgot-link, a.main-button, a.quiet-button { display: inline-flex; align-items: center; }
+/* Covers the journal when the server can't be asked (FR8.1). */
+.lock-cover {
+  position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-4);
+  background: var(--bg); text-align: center;
+}
+
+/* Multi-tenancy: sign in as, invites, setting a password (design-system-mapping.md). */
+.email-text { overflow-wrap: anywhere; }
+/* Start menu (S6): "Signed in as <email>", muted and small, right above Sign out; a long email wraps anywhere. */
+.menu-signed-in {
+  margin: 0; padding: var(--space-3) var(--space-4); color: var(--text-muted);
+  font-size: var(--text-xs); overflow-wrap: anywhere; border-bottom: 1px solid var(--divider);
+}
+.message-note { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3); background: var(--accent-soft); border-radius: var(--radius-xs); }
+.link-box { font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; resize: none; }
+.full-width { width: 100%; }
+.copy-link-button { margin-top: var(--space-3); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

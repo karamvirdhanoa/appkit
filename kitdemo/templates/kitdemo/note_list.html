@@ -1,0 +1,30 @@
+{% extends "web/base.html" %}
+{% load appkit_tags %}
+{# The example app's home page: the signed-in person's notes only (BR7.1). #}
+{% block title %}My notes{% endblock %}
+{% block header %}
+<header class="page-header">
+  <h1>My notes</h1>
+  {% app_menu %}
+</header>
+{% endblock %}
+{% block content %}
+<form method="post" action="{% url 'note-list' %}" class="form" data-testid="note-form">
+  {% csrf_token %}
+  <div class="field">
+    <label for="{{ form.text.id_for_label }}">Note</label>
+    {{ form.text }}
+    {% include "web/field_errors.html" with errors=form.text.errors %}
+  </div>
+  <button type="submit" class="main-button full-width" data-testid="note-save-button">Save note</button>
+</form>
+{% if notes %}
+<ul class="entry-list" data-testid="note-list">
+  {% for note in notes %}
+  <li><a class="entry-row" href="{% url 'note-detail' note.pk %}" data-testid="note-row"><span class="entry-text">{{ note.text }}</span></a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted" data-testid="note-list-empty">No notes yet.</p>
+{% endif %}
+{% endblock %}
